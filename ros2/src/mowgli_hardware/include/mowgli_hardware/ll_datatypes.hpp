@@ -81,7 +81,7 @@ enum PacketId : uint8_t
   PACKET_ID_LL_GET_PARAM = 0x59,  ///< Pi → STM32: request parameter report(s)
   PACKET_ID_LL_PARAM_COMMIT = 0x5A,  ///< Pi → STM32: persist the parameter set to flash
   PACKET_ID_LL_PARAM_STORE_RESET = 0x5B,  ///< Pi → STM32: explicit, confirmed store reset request
-  PACKET_ID_LL_CMD_RECOVERY_VEL = 0x5C,  ///< Pi → STM32: blade-off emergency recovery crawl command
+  PACKET_ID_LL_CMD_RECOVERY_VEL = 0x5C,  ///< Pi → STM32: blade-off emergency recovery crawl
 };
 
 /// Magic byte in LlParamCommit.
@@ -399,14 +399,12 @@ struct LlCmdRecoveryVel
   float angular_z;  ///< Angular (yaw) velocity [rad/s]
   uint16_t crc;  ///< CRC-16 CCITT over all preceding bytes
 };
-static_assert(offsetof(LlCmdRecoveryVel, magic) == 1u,
-              "LlCmdRecoveryVel.magic offset drifted");
+static_assert(offsetof(LlCmdRecoveryVel, magic) == 1u, "LlCmdRecoveryVel.magic offset drifted");
 static_assert(offsetof(LlCmdRecoveryVel, linear_x) == 2u,
               "LlCmdRecoveryVel.linear_x offset drifted");
 static_assert(offsetof(LlCmdRecoveryVel, angular_z) == 6u,
               "LlCmdRecoveryVel.angular_z offset drifted");
-static_assert(offsetof(LlCmdRecoveryVel, crc) == 10u,
-              "LlCmdRecoveryVel.crc offset drifted");
+static_assert(offsetof(LlCmdRecoveryVel, crc) == 10u, "LlCmdRecoveryVel.crc offset drifted");
 
 /**
  * @brief Blade motor control packet sent by the Pi (PACKET_ID_LL_CMD_BLADE = 0x51).

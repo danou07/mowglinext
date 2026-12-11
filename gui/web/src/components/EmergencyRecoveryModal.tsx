@@ -41,7 +41,7 @@ export const EmergencyRecoveryModal = ({
 
     const noop = useCallback(() => {}, []);
     const recoveryStream = useWS<unknown>(noop, noop, noop);
-    const {start, stop, sendJsonMessage, motionSession} = recoveryStream;
+    const {start, stop, sendJsonMessage} = recoveryStream;
 
     const recoveryEligible = Boolean(emergency.recovery_eligible);
     const canDrive = open && areaConfirmed && recoveryEligible;
@@ -82,20 +82,14 @@ export const EmergencyRecoveryModal = ({
 
     const handleJoyStart = useCallback(() => {
         sendStop();
-        const session = motionSession?.();
-        if (!canDriveRef.current || (session && !session.connected)) {
+        if (!canDriveRef.current) {
             return;
         }
         gestureActiveRef.current = true;
-    }, [motionSession, sendStop]);
+    }, [sendStop]);
 
     const handleJoyMove = useCallback((event: IJoystickUpdateEvent) => {
         if (!gestureActiveRef.current || !canDriveRef.current) {
-            sendStop();
-            return;
-        }
-        const session = motionSession?.();
-        if (session && !session.connected) {
             sendStop();
             return;
         }
@@ -115,8 +109,7 @@ export const EmergencyRecoveryModal = ({
         }
         if (intervalRef.current === undefined) {
             intervalRef.current = setInterval(() => {
-                const liveSession = motionSession?.();
-                if (!gestureActiveRef.current || !canDriveRef.current || (liveSession && !liveSession.connected)) {
+                if (!gestureActiveRef.current || !canDriveRef.current) {
                     sendStop();
                     return;
                 }
@@ -129,7 +122,7 @@ export const EmergencyRecoveryModal = ({
                 }
             }, RECOVERY_SEND_INTERVAL_MS);
         }
-    }, [motionSession, sendJsonMessage, sendStop]);
+    }, [sendJsonMessage, sendStop]);
 
     const handleJoyStop = useCallback(() => {
         sendStop();
